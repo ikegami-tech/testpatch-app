@@ -785,3 +785,5 @@ details > summary { cursor: pointer; } details.card > summary { list-style: none
 @media (max-width: 820px) { body { display: block; height: auto; overflow: auto; } #sidebar { width: 100%; min-width: 0; } .nav-menu { flex-direction: row; overflow-x: auto; padding: 8px; } .nav-item { white-space: nowrap; } .nav-gap, .sidebar-footer { display: none; } .grid-2, .grid-4, .grid-filter, .grid-rule, .grid-sim, .sim-cols { grid-template-columns: 1fr; } .grid-make { grid-template-columns: 1fr 1fr; } .sim-cols { overflow-y: auto; display: block; } .sim-left, .sim-right { overflow: visible; } .data-table { display: block; overflow-x: auto; } .step { display: block; } .step-no { margin-bottom: 8px; } }
 .btn, .data-table th { white-space: nowrap; }
 @media (max-width: 820px) { .nav-item span, .brand-title, .brand-sub { display: inline-block !important; } .nav-item { font-size: 12.5px; padding: 8px 10px; gap: 6px; } }
+@media (max-width: 1100px) { .grid-filter { grid-template-columns: 1fr 1fr; } .form-select, .form-input { min-width: 0; } .pq-main { flex-basis: 100%; } }
+@media (max-width: 820px) { .grid-filter { grid-template-columns: 1fr; } }
