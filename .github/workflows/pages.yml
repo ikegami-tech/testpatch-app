@@ -1,0 +1,51 @@
+# 公開の作業：プッシュしたとき・毎週月曜の朝・手動で動く。
+# 公式の過去問の一覧と法律の改正を最新にし、自動テストに通ったら 公開する
+name: 公開
+on:
+  push:
+    branches: [master, main]
+  schedule:
+    - cron: '17 20 * * 0' # 日本時間 月曜 5:17
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  actions: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 過去問の一覧と法律の改正を最新にする
+        run: node tools/update.js
+      - name: 文字認識の実行部品（11MB）を受け取り、中身を確かめる
+        run: |
+          npm pack onnxruntime-web@1.20.1 --silent
+          tar -xzf onnxruntime-web-1.20.1.tgz package/dist/ort-wasm-simd-threaded.wasm
+          echo "207d02be4591c156b0a98f024f3d58005b5b04c92274d759fb390338c63559ea  package/dist/ort-wasm-simd-threaded.wasm" | sha256sum -c
+          mv package/dist/ort-wasm-simd-threaded.wasm vendor/
+      - name: 自動テスト
+        run: node tools/check.js
+      - name: 公開するファイルだけを集める
+        run: mkdir _site && cp -r index.html css js data vendor _site/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4
+      - name: 60日間更新がなくても、毎週の自動更新が止まらないようにする
+        if: github.event_name == 'schedule'
+        run: gh workflow enable pages.yml --repo "$GITHUB_REPOSITORY" || true
+        env:
+          GH_TOKEN: ${{ github.token }}
