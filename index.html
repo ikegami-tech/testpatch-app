@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TestPatch - 情報Iのテスト作成</title>
+  <meta name="description" content="高校「情報I」の先生向けのテスト作成アプリ。作った内容はブラウザの中だけに保存します。">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <aside id="sidebar">
+    <div class="brand-area">
+      <div class="brand-icon">TP</div>
+      <div><div class="brand-title">TestPatch</div><div class="brand-sub">情報Iのテスト作成</div></div>
+    </div>
+    <nav class="nav-menu">
+      <a class="nav-item active" data-view="view-make" href="#make"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg><span>問題を作る</span></a>
+      <a class="nav-item" data-view="view-past" href="#past"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2 3.6 4 8 4s8-2 8-4V7M4 7c0 2 3.6 4 8 4s8-2 8-4M4 7c0-2 3.6-4 8-4s8 2 8 4m0 5c0 2-3.6 4-8 4s-8-2-8-4"></path></svg><span>過去問から選ぶ</span></a>
+      <a class="nav-item" data-view="view-edit" href="#edit"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg><span>編集・印刷</span><span class=nav-count id=nav-edit-count hidden></span></a>
+      <div class="nav-gap"></div>
+      <a class="nav-item sub" data-view="view-rules" href="#rules"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg><span>改正チェック・設定</span><span class="nav-badge" id="nav-amend-badge" hidden></span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="badge-local-only"><span class="dot-green"></span>作った内容は外へ送りません</div>
+      <div>TestPatch v3.0</div>
+      <div style="font-size:10px;opacity:.7">文字認識：国立国会図書館 NDLOCR-Lite（CC BY 4.0）</div>
+    </div>
+  </aside>
+
+  <main id="main-content">
+    <!-- 1. 問題を作る -->
+    <div id="view-make" class="view-container active">
+      <div class="card">
+        <div class="card-header-bar green"><span>問題を作る</span><button class="btn btn-outline btn-sm" id="btn-blank">白紙から自分で書く</button></div>
+        <div class="card-body">
+          <div class="step"><div class="step-no">1</div><div class="grow">
+            <div class="form-label mb-s">どこから出題しますか（いくつでも）</div>
+            <div class="row wrap"><label class="pill-checkbox"><input type="checkbox" id="src-builtin" checked><span id="src-builtin-n">オリジナル問題</span></label><label class="pill-checkbox"><input type="checkbox" id="src-past"><span id="src-past-n">共通テストの過去問</span></label><label class="pill-checkbox"><input type="checkbox" id="src-bank"><span id="src-bank-n">自作問題</span></label></div>
+            <div id="mk-past" class="panel mt" hidden>
+              <div id="mk-exams"></div>
+              <div class="row wrap mt">
+                <label class="pill-checkbox"><input type="checkbox" id="rnd-whole" checked><span>大問は続きの問いもまとめて出す</span></label>
+                <label class="pill-checkbox"><input type="checkbox" id="rnd-swap" checked><span>改正を自動で直しきれない問題は差し替える</span></label>
+                <label class="pill-checkbox"><input type="checkbox" id="rnd-avoid" checked><span>前に出した問題は後回しにする</span></label>
+              </div>
+            </div>
+          </div></div>
+          <div class="step"><div class="step-no">2</div><div class="grow">
+            <div class="form-label mb-s">どんなテストにしますか</div>
+            <div class="grid-make">
+              <div class="form-group wide"><label class="form-label" for="build-title">タイトル</label><input id="build-title" class="form-input" value="定期考査「情報I」"></div>
+              <div class="form-group" id="mk-count-box"><label class="form-label" for="mk-count">問題数</label><input id="mk-count" type="number" min="1" max="100" class="form-input" value="20"></div>
+              <div class="form-group" id="mk-pastn-box"><label class="form-label" for="mk-pastn">うち過去問</label><input id="mk-pastn" type="number" min="0" max="100" class="form-input" value="5"></div>
+              <div class="form-group" id="mk-level-box"><label class="form-label" for="mk-level">難易度</label><select id="mk-level" class="form-select"><option value="0">おまかせ（混ぜる）</option><option value="1">やさしい</option><option value="2">ふつう</option><option value="3">むずかしい</option></select></div>
+              <div class="form-group" id="mk-total-box"><label class="form-label" for="mk-total">満点</label><input id="mk-total" type="number" min="1" max="1000" class="form-input" value="100"></div>
+              <div class="form-group"><label class="form-label" for="mk-date">テストを行う日</label><input id="mk-date" type="date" class="form-input"></div>
+            </div>
+            <div class="mt" id="mk-types-box"><div class="form-label mb-s">オリジナル問題の形式</div><div class="row wrap" id="build-types"></div></div>
+            <div class="mt"><div class="form-label mb-s">分野（選ばなければ全分野）</div><div class="row wrap" id="build-topics"></div></div>
+            <div class="mt"><label class="pill-checkbox"><input type="checkbox" id="mk-detail"><span>形式ごとに問題数・難易度・配点を決める</span></label></div>
+            <div id="mk-simple"></div>
+            <div id="mk-rows" class="panel mt" hidden>
+              <div class="row mb"><label class="form-label" for="build-template">テンプレート</label><select id="build-template" class="form-select grow"></select><button class="btn btn-outline btn-sm" id="btn-del-template" hidden>削除</button></div>
+              <table class="data-table" id="build-rows">
+                <thead><tr><th style="width:30%">問題形式</th><th>難易度</th><th>問題数</th><th>1問の配点</th><th>小計</th><th style="width:50px"></th></tr></thead><tbody></tbody>
+                <tfoot><tr><th>合計</th><th></th><th id="build-count"></th><th></th><th id="build-total"></th><th></th></tr></tfoot>
+              </table>
+              <div class="row wrap mt"><button class="btn btn-outline btn-sm" id="btn-add-row">＋ 形式を追加</button><button class="btn btn-outline btn-sm" id="btn-fit-100">配点を合計100点にそろえる</button><button class="btn btn-outline btn-sm" id="btn-save-template">この構成をテンプレートに保存</button></div>
+            </div>
+            <p class="small muted mt">過去問は、「テストを行う日」までに法律や用語が変わっていれば、新しい内容に自動で直します。難易度は、文章の長さや空欄の数などから見積もった目安です。</p>
+          </div></div>
+          <div class="row end"><button class="btn btn-primary btn-lg" id="btn-make">問題を作る</button></div>
+        </div>
+      </div>
+      <div class="card" id="made" hidden>
+        <div class="card-header-bar slate"><span>できた問題</span><div class="row"><button class="btn btn-outline btn-sm" id="btn-make-again">全部作り直す</button><button class="btn btn-primary btn-sm" id="btn-make-edit">この内容で編集・印刷へ</button></div></div>
+        <div class="card-body" id="made-body"></div>
+      </div>
+      <div class="card"><div class="card-header-bar slate"><span>保存したテスト</span></div><div class="card-body"><div id="saved-list"></div></div></div>
+    </div>
+
+    <!-- 2. 過去問から選ぶ -->
+    <div id="view-past" class="view-container">
+      <div class="card" id="past-setup" hidden>
+        <div class="card-header-bar amber"><span>問題文を表示する準備（このパソコンで最初の1回だけ・約1分）</span><span class="small" id="past-setup-state"></span></div>
+        <div class="card-body">
+          <p class="mb">番号・分野・難易度・正解・配点は、もう入っています。問題文と図は大学入試センターの著作物なのでこのサイトには載せておらず、公式のPDFを入れると表示されます。入れたPDFはこのブラウザの中だけに保存します。</p>
+          <div class="grid-2">
+            <div class="panel"><div class="strong mb-s">1. 公式の問題PDFを受け取る</div><div class="small mb">Windowsなら、下のファイルを開くとまとめて受け取れます。1つずつ受け取るときは「試験の一覧」の「問題PDF」から保存します。</div><button class="btn btn-primary btn-sm" id="btn-pdf-getter">まとめて受け取るファイル（Windows用）</button></div>
+            <div class="drop-zone" id="past-drop"><div class="strong mb-s">2. PDFかフォルダをここにドロップ</div><div class="small muted mb-s">いくつでもまとめて入れられます。どの試験かは自動で見分けます</div><div class="row center-row"><button class="btn btn-outline btn-sm" id="btn-past-folder">フォルダを選ぶ</button><button class="btn btn-outline btn-sm" id="btn-past-files">PDFを選ぶ</button></div><input type="file" id="past-files" accept=".pdf" multiple hidden><input type="file" id="past-folder" webkitdirectory hidden></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel mb" id="past-progress" role="status" hidden></div>
+      <div class="card">
+        <div class="card-header-bar green"><span>共通テストの過去問</span><span class="small" id="pq-count"></span></div>
+        <div class="card-body">
+          <div class="grid-filter mb"><select id="pf-exam" class="form-select" aria-label="試験"></select><select id="pf-topic" class="form-select" aria-label="分野"></select><select id="pf-level" class="form-select" aria-label="難易度"></select><input id="pf-word" class="form-input" placeholder="言葉で探す（例：待ち行列）" aria-label="言葉で探す"></div>
+          <div id="pq-list"></div>
+        </div>
+      </div>
+      <details class="card" id="past-manage"><summary class="card-header-bar slate">試験の一覧と手動の取り込み（新しい年度・模擬試験・スキャンした冊子）</summary>
+        <div class="card-body">
+          <div class="row end mb"><button class="btn btn-outline btn-sm" id="btn-new-past">＋ ほかの試験を追加</button></div>
+          <div id="past-new" class="panel mb" hidden>
+            <div class="grid-4">
+              <div class="form-group"><label class="form-label" for="pn-year">年度（西暦）</label><input id="pn-year" type="number" class="form-input" min="1980" max="2100"></div>
+              <div class="form-group"><label class="form-label" for="pn-session">区分</label><select id="pn-session" class="form-select"><option>本試験</option><option>追・再試験</option><option>試作問題</option><option>模擬試験</option><option>校内試験</option></select></div>
+              <div class="form-group"><label class="form-label" for="pn-subject">科目</label><input id="pn-subject" class="form-input" value="情報I"></div>
+              <div class="form-group"><label class="form-label" for="pn-url">公式ページのURL（任意）</label><input id="pn-url" class="form-input" value="https://www.dnc.ac.jp/kyotsu/kakomondai/"></div>
+            </div>
+            <div class="row end mt"><button class="btn btn-outline btn-sm" id="btn-pn-cancel">やめる</button><button class="btn btn-primary btn-sm" id="btn-pn-save">追加して取り込みへ</button></div>
+          </div>
+          <table class="data-table"><thead><tr><th>試験</th><th>状態</th><th>公式の資料</th><th class="right">操作</th></tr></thead><tbody id="past-tbody"></tbody></table>
+        </div>
+      </details>
+      <div class="card" id="past-detail" hidden>
+        <div class="card-header-bar green"><span id="pd-title"></span><button class="btn btn-outline btn-sm" id="btn-pd-close">閉じる</button></div>
+        <div class="card-body">
+          <div class="grid-2">
+            <div class="drop-zone" id="pd-q-drop" tabindex="0" role="button"><div class="strong">1. 問題PDF</div><div class="small muted" id="pd-q-status">ここにドロップ、またはクリックして選択</div><input type="file" id="pd-q-file" accept=".pdf" hidden></div>
+            <div class="drop-zone" id="pd-a-drop" tabindex="0" role="button"><div class="strong">2. 正解PDF</div><div class="small muted" id="pd-a-status">ここにドロップ、またはクリックして選択</div><input type="file" id="pd-a-file" accept=".pdf" hidden></div>
+          </div>
+          <div class="form-group mt"><label class="form-label" for="pd-table">3. 正解表（読み取った内容。まちがいはここで直せます。1行に「第1問 問1 ア 3 2」＝ア の正解は3、配点2点。「イ-ウ 1-4 4」は順不同）</label>
+            <textarea id="pd-table" class="form-textarea raw-text short" spellcheck="false"></textarea></div>
+          <div class="row mt"><button class="btn btn-outline btn-sm" id="btn-pd-apply">正解表を問題に反映</button><span class="small" id="pd-apply-result"></span></div>
+          <div id="pd-summary" class="mt"></div>
+          <div class="row end mt"><button class="btn btn-outline" id="btn-pd-edit">エディタで開く（写しを編集）</button><button class="btn btn-primary" id="btn-pd-save">データベースに保存</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. 編集・印刷 -->
+    <div id="view-edit" class="view-container">
+      <div class="card">
+        <div class="card-header-bar slate">
+          <span>テストの情報・手持ちのファイルを読み込む</span>
+          <div class="row">
+            <button class="btn btn-primary btn-sm" id="btn-save-exam">保存</button>
+            <button class="btn btn-outline btn-sm" id="btn-save-exam-as">別名で保存</button>
+            <button class="btn btn-outline btn-sm" id="btn-clear-exam">全部消す</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="grid-4">
+            <div class="form-group"><label class="form-label" for="input-exam-title">試験タイトル</label><input id="input-exam-title" class="form-input"></div>
+            <div class="form-group"><label class="form-label" for="input-exam-date">実施日 / 年度</label><input id="input-exam-date" class="form-input"></div>
+            <div class="form-group"><label class="form-label" for="point-mode">配点方法</label>
+              <select id="point-mode" class="form-select"><option value="manual">各問の配点をそのまま使う</option><option value="scale">比率を保って満点に合わせる</option><option value="equal">全問に均等に配る</option></select></div>
+            <div class="form-group"><label class="form-label" for="point-total">満点</label><input id="point-total" type="number" min="1" max="1000" class="form-input" value="100"></div>
+          </div>
+          <div class="drop-zone mt" id="file-drop-zone" tabindex="0" role="button">
+            <div class="strong">手持ちのテストをここにドロップ（Word .docx ／ Excel .xlsx .csv ／ PDF ／ テキスト）</div>
+            <div class="small muted">またはクリックして選択。読み込むと、改正点・旧用語を自動でチェックします</div>
+            <input type="file" id="file-input" hidden accept=".docx,.xlsx,.csv,.pdf,.txt,.md">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header-bar red">
+          <div class="row"><span>改正点・旧用語チェック</span><span class="count-badge" id="patrol-count-badge"></span></div>
+          <button class="btn btn-danger btn-sm" id="btn-apply-patches" disabled>選択した箇所を最新の表記に直す</button>
+        </div>
+        <div class="card-body">
+          <div id="patrol-empty-msg" class="muted center"></div>
+          <table class="data-table" id="patrol-table" hidden>
+            <thead><tr><th style="width:36px"><input type="checkbox" id="patrol-check-all" aria-label="すべて選択"></th><th>場所</th><th>見つかった表記</th><th>直した後</th><th>根拠・注意点</th></tr></thead>
+            <tbody id="patrol-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header-bar green">
+          <span>問題の編集とリメイク</span>
+          <button class="btn btn-success btn-sm" id="btn-execute-remake">B日程・追試を作り直す</button>
+        </div>
+        <div class="card-body">
+          <div class="row wrap mb"><label class="pill-checkbox"><input type="checkbox" id="chk-opt-shuffle" checked><span>選択肢の並べ替え</span></label><label class="pill-checkbox"><input type="checkbox" id="chk-opt-num" checked><span>数値の変更（正解も再計算）</span></label><label class="pill-checkbox"><input type="checkbox" id="chk-opt-slide" checked><span>穴埋め位置の変更</span></label><label class="pill-checkbox"><input type="checkbox" id="chk-opt-phrase" checked><span>言い回し・人名の変更</span></label><label class="pill-checkbox"><input type="checkbox" id="chk-opt-relief" checked><span>追試は選択肢を1つ減らす</span></label></div>
+          <div id="validate-box"></div>
+          <div class="tabs-header">
+            <div class="tab-item active" data-tab="tab-editor">問題エディタ（<span id="tab-q-count">0</span>問・<span id="tab-q-points">0</span>点）</div>
+            <div class="tab-item" data-tab="tab-preview">A4プレビュー</div>
+            <div class="tab-item" data-tab="tab-text">テキスト一括編集</div>
+          </div>
+          <div id="tab-editor" class="tab-content active">
+            <div class="row wrap mb" id="add-buttons"></div>
+            <div id="editor-questions-list"></div>
+          </div>
+          <div id="tab-preview" class="tab-content">
+            <div class="row between preview-bar">
+              <div class="row wrap">
+                <div class="pill-group" id="preview-form-pills"><button class="pill-btn active" data-form="Form-A">A日程（元のまま）</button><button class="pill-btn" data-form="Form-B">B日程（リメイク）</button><button class="pill-btn" data-form="追試">追試</button></div>
+                <div class="pill-group" id="preview-sheet-pills"><button class="pill-btn active" data-sheet="exam">問題用紙</button><button class="pill-btn" data-sheet="ans">解答用紙</button><button class="pill-btn" data-sheet="model">模範解答</button></div>
+              </div>
+              <button class="btn btn-outline btn-sm" id="btn-print-preview">この用紙を印刷 / PDF保存</button>
+            </div>
+            <div class="preview-sheet-wrapper"><div class="a4-sheet" id="rendered-a4-sheet"></div></div>
+          </div>
+          <div id="tab-text" class="tab-content">
+            <div class="row between mb"><span class="small muted">「正解:」「配点:」などの行もそのまま編集できます。画像は問題の順番で引き継ぎます。</span><button class="btn btn-primary btn-sm" id="btn-apply-raw-text">この内容を問題に反映</button></div>
+            <textarea id="raw-text-editor" class="form-textarea raw-text" spellcheck="false"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header-bar amber"><span>印刷用のファイルを作る（問題用紙・解答用紙・模範解答）</span></div>
+        <div class="card-body"><div class="row between wrap">
+          <div class="row wrap"><label class="pill-checkbox"><input type="checkbox" id="chk-export-a" checked><span>A日程</span></label><label class="pill-checkbox"><input type="checkbox" id="chk-export-b" checked><span>B日程</span></label><label class="pill-checkbox"><input type="checkbox" id="chk-export-re" checked><span>追試</span></label><span class="sep"></span><label class="pill-checkbox"><input type="checkbox" id="chk-fmt-docx" checked><span>Word</span></label><label class="pill-checkbox"><input type="checkbox" id="chk-fmt-html" checked><span>印刷用HTML</span></label></div>
+          <button class="btn btn-primary" id="btn-export-zip">ZIPでまとめて保存</button>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- 4. 改正チェック・設定 -->
+    <div id="view-rules" class="view-container">
+      <div class="card">
+        <div class="card-header-bar red"><div class="row"><span>年度ごとの改正チェック</span><select id="amend-year" class="form-select select-sm"></select></div><span class="count-badge" id="amend-progress"></span></div>
+        <div class="card-body">
+          <p class="muted small mb">毎年度、下の公式ページを開いて変更がないか確認し、結果を記録します。変更があれば、下の辞書に追加すると全テストの点検に使われます。</p>
+          <table class="data-table"><thead><tr><th>確認するもの</th><th>見るところ</th><th>結果</th></tr></thead><tbody id="amend-tbody"></tbody></table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header-bar slate"><div class="row"><span>法律の改正（自動で確認）</span><span class="small" id="law-checked"></span></div><button class="btn btn-outline btn-sm" id="btn-law-sync">いま確認する</button></div>
+        <div class="card-body"><p class="muted small mb">情報の授業に関わる13の法律を、国の「e-Gov法令検索」で1日1回確認します。題名が変わった法律は、過去問から作るときに自動で新しい題名に直します。</p><div id="law-list"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-header-bar amber"><span>保存済みのテスト・過去問をまとめて点検</span><button class="btn btn-primary btn-sm" id="btn-scan-all">今の辞書で点検する</button></div>
+        <div class="card-body" id="scan-all-result"><div class="muted center">「点検する」を押すと、保存したテスト・取り込んだ過去問・自作問題をすべて調べます。</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header-bar slate"><span>改正・旧用語の辞書</span>
+          <div class="row"><button class="btn btn-outline btn-sm" id="btn-export-rules">書き出し</button><button class="btn btn-outline btn-sm" id="btn-import-rules">取り込み</button><input type="file" id="file-import-rules" hidden accept=".json"><button class="btn btn-outline btn-sm" id="btn-reset-rules">初期の辞書に戻す</button></div></div>
+        <div class="card-body">
+          <div class="panel mb">
+            <div class="grid-rule">
+              <div class="form-group"><label class="form-label" for="new-rule-cat">分類</label><select id="new-rule-cat" class="form-select"><option>法改正</option><option>情報I新旧教科書</option><option>SNS・IT用語</option><option>元号・表記</option><option>カスタム</option></select></div>
+              <div class="form-group"><label class="form-label" for="new-rule-old">古い表記</label><input id="new-rule-old" class="form-input"></div>
+              <div class="form-group"><label class="form-label" for="new-rule-new">新しい表記（空欄なら注意だけ）</label><input id="new-rule-new" class="form-input"></div>
+              <div class="form-group"><label class="form-label" for="new-rule-date">施行日</label><input id="new-rule-date" type="date" class="form-input"></div>
+              <div class="form-group"><label class="form-label" for="new-rule-action">扱い</label><select id="new-rule-action" class="form-select"><option value="replace">置き換える</option><option value="review">人が判断する</option></select></div>
+              <div class="form-group"><label class="form-label" for="new-rule-note">根拠・メモ</label><input id="new-rule-note" class="form-input"></div>
+              <button class="btn btn-primary" id="btn-add-rule">追加</button>
+            </div>
+          </div>
+          <table class="data-table"><thead><tr><th style="width:50px">有効</th><th>分類</th><th>古い表記</th><th>新しい表記</th><th>施行日</th><th>根拠・メモ</th><th></th></tr></thead><tbody id="rules-tbody"></tbody></table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header-bar slate"><span>バックアップ・別のパソコンへの引き継ぎ</span><div class="row"><button class="btn btn-primary btn-sm" id="btn-export-backup">書き出す</button><button class="btn btn-outline btn-sm" id="btn-import-backup">読み込む</button><input type="file" id="file-import-backup" hidden accept=".json"></div></div>
+        <div class="card-body small">作ったテストや自作問題は、このブラウザの中に保存されます。ブラウザの閲覧データを消したり、別のパソコンやブラウザで開いたりすると見えなくなるので、大事なものは書き出しておいてください。過去問の問題文・自作問題・辞書・テンプレートも入ります（取り込んだPDFは入りません）。</div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- 元のページの確認 -->
+  <div id="modal-view" class="modal-overlay"><div class="modal-card wide"><div class="card-header-bar slate"><span>元のページ（クリックで閉じる）</span></div><img id="view-img" alt="元のページ" style="width:100%;display:block"></div></div>
+
+  <!-- 画像の切り抜き -->
+  <div id="modal-crop" class="modal-overlay">
+    <div class="modal-card wide">
+      <div class="card-header-bar green"><span>使う部分をドラッグで囲んでください</span></div>
+      <div class="card-body"><div id="crop-stage"><img id="crop-img" alt="切り抜く元の画像" draggable="false"><div id="crop-rect"></div></div>
+        <div class="row end mt"><button class="btn btn-outline" id="btn-crop-cancel">やめる</button><button class="btn btn-primary" id="btn-crop-ok">この範囲を使う</button></div></div>
+    </div>
+  </div>
+
+  <!-- 1問をもとに作る -->
+  <div id="modal-sim" class="modal-overlay" role="dialog" aria-label="1問をもとに問題を作る">
+    <div class="modal-card sim-card">
+      <div class="card-header-bar green"><span>この1問をもとに問題を作る</span><button class="btn btn-outline btn-sm" id="btn-sim-close">閉じる</button></div>
+      <div class="sim-cols">
+        <div class="sim-left"><div class="form-label mb-s">もとの問題</div><div id="sim-base"></div></div>
+        <div class="sim-right">
+          <div class="panel mb">
+            <div class="row wrap" id="sim-how"><label class="pill-checkbox"><input type="checkbox" value="change" checked><span>数字・並びを変える</span></label><label class="pill-checkbox"><input type="checkbox" value="convert" checked><span>形式を変える</span></label><label class="pill-checkbox"><input type="checkbox" value="related" checked><span>同じ内容の別の問題</span></label></div>
+            <div class="issue-box mt-s" id="sim-note" hidden>問題文がまだ入っていないため、「同じ内容の別の問題」だけを作れます。</div>
+            <div class="grid-sim mt-s"><div class="form-group"><label class="form-label" for="sim-type">形式</label><select id="sim-type" class="form-select"></select></div><div class="form-group"><label class="form-label" for="sim-level">難易度</label><select id="sim-level" class="form-select"></select></div><div class="form-group"><label class="form-label" for="sim-count">作る数</label><input id="sim-count" type="number" min="1" max="20" value="6" class="form-input"></div><button class="btn btn-primary" id="btn-sim">作る・作り直す</button></div>
+          </div>
+          <div id="sim-result"></div>
+          <details class="panel mt"><summary class="strong small">文章ごと新しい問題にしたいとき（Geminiなどを使う）</summary>
+            <p class="small mt-s mb-s">依頼文をコピーしてGeminiなどに貼り付け、返ってきた文章を下の欄に貼り付けると、問題として読み取ります。もとの問題文も依頼文に入ります。</p>
+            <button class="btn btn-outline btn-sm" id="btn-sim-prompt">依頼文をコピー</button>
+            <textarea id="sim-ai-text" class="form-textarea mt-s" rows="6" placeholder="AIの返事をここに貼り付け" aria-label="AIの返事"></textarea>
+            <div class="row end mt-s"><button class="btn btn-primary btn-sm" id="btn-sim-read">この文章を読み取る</button></div>
+          </details>
+        </div>
+      </div>
+      <div class="sim-foot row between"><span class="small" id="sim-n"></span><div class="row"><button class="btn btn-outline" id="btn-sim-new">新しいテストにする</button><button class="btn btn-primary" id="btn-sim-add">編集中のテストに加える</button></div></div>
+    </div>
+  </div>
+
+  <!-- スキャンしたPDFの文字の読み取り -->
+  <div id="modal-pdf-ocr" class="modal-overlay">
+    <div class="modal-card">
+      <!-- ステップ2: 進捗表示ビュー -->
+      <div id="ocr-step-progress" >
+        <div class="card-header-bar green">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <span>文字の読み取り</span>
+          </div>
+        </div>
+        <div class="card-body" style="text-align:center; padding:24px 18px;">
+          <div style="font-size:14px; font-weight:600; color:var(--text-main); margin-bottom:6px;" id="ocr-progress-title">
+            ページを解析しています
+          </div>
+          <div style="font-size:12.5px; color:var(--text-muted); margin-bottom:12px;" id="ocr-progress-desc">
+            準備中...
+          </div>
+
+          <div class="progress-bar-track">
+            <div class="progress-bar-fill" id="ocr-progress-fill"></div>
+          </div>
+          <div style="font-size:12px; font-weight:700; color:var(--primary); margin-bottom:16px;" id="ocr-progress-percent">0%</div>
+
+          <div style="font-size:11.5px; color:var(--text-muted); background:#F8FAFC; padding:8px 12px; border-radius:4px; margin-bottom:20px;">
+            ※ このブラウザの中だけで読み取っています。画像を外部へ送ることはありません。
+          </div>
+
+          <div>
+            <button class="btn btn-outline btn-sm" id="btn-ocr-abort" style="color:#EF4444; border-color:#FCA5A5;">
+              処理を中断する
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" role="status"></div>
+
+  <script src="data/catalog.js"></script>
+  <script src="data/rules.js"></script>
+  <script src="data/bank.js"></script>
+  <script src="data/terms.js"></script>
+  <script src="data/laws.js"></script>
+  <script src="data/outline.js"></script>
+  <script src="data/recipes.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/parser.js"></script>
+  <script src="js/editor.js"></script>
+  <script src="js/exporter.js"></script>
+  <script src="js/make.js"></script>
+  <script src="js/similar.js"></script>
+  <script src="js/past.js"></script>
+  <script src="js/rules.js"></script>
+</body>
+</html>
